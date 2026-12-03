@@ -45,6 +45,14 @@ jobs:
           chmod +x build_macos_app.sh
           ./build_macos_app.sh
 
+      - name: Record resolved dependencies and FFmpeg build configuration
+        run: |
+          cat native-diarizer/Package.resolved
+          .build-venv/bin/python -m pip list --format=freeze
+          ffmpeg -version
+          ffmpeg -buildconf
+          otool -L "$(command -v ffmpeg)"
+
       - name: Verify macOS bundle
         run: |
           file "dist/NixScribe.app/Contents/MacOS/NixScribe"
@@ -71,6 +79,8 @@ jobs:
           file "$HELPER" | grep -q arm64
           "$HELPER" --self-test
           test -s "dist/NixScribe.app/Contents/Resources/licenses/FluidAudio/LICENSE"
+          test -s "dist/NixScribe.app/Contents/Resources/licenses/NixScribe/LICENSE"
+          test -s "dist/NixScribe.app/Contents/Resources/licenses/NixScribe/THIRD-PARTY-NOTICES.md"
 
       - name: Verify frozen native macOS imports
         run: |
