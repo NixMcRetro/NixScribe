@@ -65,3 +65,7 @@ Readable words, timed subtitles and optional audio. No overwriting earlier proje
 [Technical guide](docs/technical-guide.md) · [Build from source](docs/technical-guide.md#build-from-source) · [Report an issue](https://github.com/NixMcRetro/NixScribe/issues)
 
 Powered by [WhisperX](https://github.com/m-bain/whisperX), [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper), [MLX Whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper), [FluidAudio](https://github.com/FluidInference/FluidAudio), [Pyannote](https://github.com/pyannote/pyannote-audio) and [FFmpeg](https://ffmpeg.org/).
+
+## Licence
+
+NixScribe's original code is available under the [MIT License](LICENSE). Third-party components and downloaded models retain their own terms; see [licensing and redistribution](THIRD-PARTY-NOTICES.md).
