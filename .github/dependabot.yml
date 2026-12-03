@@ -13,8 +13,15 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # Keep native bridge frameworks on compatible versions, including majors.
+      pyobjc-family:
+        patterns: ["pyobjc-*"]
+      # MLX and Metal must remain aligned; review their upgrades independently.
+      mlx-family:
+        patterns: ["mlx", "mlx-metal"]
       minor-and-patch:
         patterns: ["*"]
+        exclude-patterns: ["pyobjc-*", "mlx", "mlx-metal"]
         update-types: [minor, patch]
   - package-ecosystem: swift
     directory: /native-diarizer
