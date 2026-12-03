@@ -35,3 +35,18 @@ Models/
 # Swift native diarization build cache
 native-diarizer/.build/
 native-diarizer/.swiftpm/
+
+# Packaged apps copied outside dist/
+*.app/
+NixScribe-*.zip
+
+# Local recordings, subtitles, model weights and diagnostics
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.srt
+*.safetensors
+*.gguf
+*.log
+NixScribe-activity-*.txt
