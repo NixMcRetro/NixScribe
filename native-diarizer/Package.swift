@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v15)],
     dependencies: [
         .package(url: "https://github.com/FluidInference/FluidAudio.git",
-                 exact: "0.18.4", traits: ["Diarizer"])
+                 exact: "0.18.5", traits: ["Diarizer"])
     ],
     targets: [
         .executableTarget(name: "NixScribeDiarizer", dependencies: [
