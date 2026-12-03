@@ -45,6 +45,14 @@ jobs:
           chmod +x build_macos_app.sh
           ./build_macos_app.sh
 
+      - name: Record resolved dependencies and FFmpeg build configuration
+        run: |
+          cat native-diarizer/Package.resolved
+          .build-venv/bin/python -m pip list --format=freeze
+          ffmpeg -version
+          ffmpeg -buildconf
+          otool -L "$(command -v ffmpeg)"
+
       - name: Verify macOS bundle
         run: |
           file "dist/NixScribe.app/Contents/MacOS/NixScribe"
