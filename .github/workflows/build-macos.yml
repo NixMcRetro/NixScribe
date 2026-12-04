@@ -152,7 +152,7 @@ jobs:
       - name: Check release tag matches app version
         run: |
           test "$GITHUB_REF_NAME" = "v$(python -c 'from app_config import VERSION; print(VERSION)')"
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: NixScribe-macOS-arm64
           path: dist
