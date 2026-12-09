@@ -229,6 +229,7 @@
       {% if brand_icon %}<img class="brand-icon" src="{{ url_for('brand_icon') }}" alt="" width="48" height="48">{% endif %}
       <div>
       <h1>NixScribe <span style="font-size:12px;font-weight:400;color:var(--muted)">v{{ app_version }}</span></h1>
+      <div id="buildIdentity" style="font-size:11px;color:var(--muted);overflow-wrap:anywhere">{{ build_identity }}</div>
       <div class="subtitle">Local transcription for macOS</div>
       </div>
     </div>

@@ -69,12 +69,34 @@ if [[ ! -d "$APP" ]]; then
   exit 1
 fi
 
+# Embed build provenance before signing.
+python - "$APP/Contents/Info.plist" <<'PYBUILD'
+import datetime, os, plistlib, subprocess, sys, uuid
+from app_config import VERSION
+path = sys.argv[1]
+commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+variant = os.environ.get("NIXSCRIBE_BUILD_VARIANT", "local")
+if variant not in {"stable", "modernised", "local", "release", "development"}:
+    raise ValueError("Invalid build variant")
+date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
+run = os.environ.get("GITHUB_RUN_ID", uuid.uuid4().hex)
+attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "1")
+identity = f"v{VERSION}-{variant}-{date}-{run}-a{attempt}-{commit[:12]}"
+with open(path, "rb") as f:
+    info = plistlib.load(f)
+info["NixScribeBuild"] = {"identity": identity, "version": VERSION, "variant": variant,
+                         "date_utc": date, "run_id": run, "attempt": attempt, "commit": commit}
+with open(path, "wb") as f:
+    plistlib.dump(info, f)
+PYBUILD
+
 # Re-apply an ad-hoc signature after all nested binaries are in place. This is
 # sufficient for a locally built personal app; Developer ID notarization is a
 # separate step only needed for wider distribution.
 /usr/bin/codesign --force --deep --sign - "$APP"
 
-ZIP="$HERE/dist/NixScribe-macOS-arm64.zip"
+BUILD_ID="$(/usr/libexec/PlistBuddy -c "Print :NixScribeBuild:identity" "$APP/Contents/Info.plist")"
+ZIP="$HERE/dist/NixScribe-$BUILD_ID-macOS-arm64.zip"
 rm -f "$ZIP"
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
