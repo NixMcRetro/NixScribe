@@ -48,21 +48,59 @@ class InstalledPromptContract(unittest.TestCase):
 
     def test_exact_cpu_source_contract(self):
         self.assertEqual(importlib.metadata.version("faster-whisper"), "1.2.1")
-        self.assertEqual(importlib.metadata.version("whisperx"), "3.8.6")
+        self.assertEqual(importlib.metadata.version("whisperx"), "3.8.7rc1")
         source = inspect.getsource(WhisperModel.get_prompt)
         self.assertIn('tokenizer.encode(" " + hotwords.strip())', source)
         self.assertIn("hotwords_tokens[: self.max_length // 2 - 1]", source)
         self.assertIn("previous_tokens[-(self.max_length // 2 - 1) :]", source)
-        pipeline = inspect.getsource(FasterWhisperPipeline._forward)
-        self.assertIn("self.model.generate_segment_batched(", pipeline)
-        source = inspect.getsource(WhisperXModel.generate_segment_batched)
-        self.assertIn("all_tokens = []", source)
-        self.assertIn('initial_prompt = " " + options.initial_prompt.strip()', source)
-        self.assertIn("tokenizer.encode(initial_prompt)", source)
-        self.assertIn("all_tokens.extend(initial_prompt_tokens)", source)
-        self.assertIn("previous_tokens = all_tokens[prompt_reset_since:]", source)
-        self.assertIn("hotwords=options.hotwords", source)
-        self.assertIn("[prompt] * batch_size", source)
+
+    def test_cpu_batches_keep_fixed_prompt_without_rolling_context(self):
+        self.assertIs(inspect.signature(FasterWhisperPipeline.transcribe)
+                      .parameters["interleaved_context"].default, False)
+        encoded = []
+        prepared = []
+        generated = []
+
+        def encode_prompt(text):
+            encoded.append(text)
+            return [11, 12]
+
+        def get_prompt(tokenizer, tokens, **kwargs):
+            prepared.append((list(tokens), kwargs))
+            return list(tokens)
+
+        def generate(encoder_output, prompts, **kwargs):
+            generated.append([list(prompt) for prompt in prompts])
+            return [SimpleNamespace(sequences_ids=[[77]], scores=[-1.0])
+                    for _ in prompts]
+
+        tokenizer = SimpleNamespace(
+            encode=encode_prompt, eot=100,
+            tokenizer=SimpleNamespace(decode_batch=lambda tokens: ["speech"] * len(tokens)),
+        )
+        options = SimpleNamespace(
+            initial_prompt="Context", hotwords="vocabulary",
+            without_timestamps=True, prefix=None, beam_size=5, patience=1,
+            length_penalty=1, suppress_blank=True, suppress_tokens=[-1],
+            no_repeat_ngram_size=0, repetition_penalty=1,
+            condition_on_previous_text=False,
+        )
+        decoder = SimpleNamespace(get_prompt=get_prompt, encode=lambda features: features,
+                                  model=SimpleNamespace(generate=generate), max_length=448)
+        model = SimpleNamespace(generate_segment_batched=lambda *args, **kwargs:
+                                WhisperXModel.generate_segment_batched(decoder, *args, **kwargs))
+        pipeline = SimpleNamespace(model=model, tokenizer=tokenizer, options=options,
+                                   previous_batch_context_tokens=[[], []], batch_counter=0,
+                                   _use_interleaved_context=False)
+        for size in (2, 2, 1):
+            result = FasterWhisperPipeline._forward(pipeline, {"inputs": SimpleNamespace(shape=(size,))})
+            self.assertEqual(result["tokens"], [[77]] * size)
+            self.assertEqual(pipeline.previous_batch_context_tokens, [[], []])
+
+        self.assertEqual(encoded, [" Context"] * 3)
+        self.assertEqual(generated, [[[11, 12], [11, 12]], [[11, 12], [11, 12]], [[11, 12]]])
+        self.assertEqual(prepared, [([11, 12], {"without_timestamps": True, "prefix": None,
+                                               "hotwords": "vocabulary"})] * 5)
 
 
 if __name__ == "__main__":
