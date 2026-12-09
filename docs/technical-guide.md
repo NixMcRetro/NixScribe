@@ -2,7 +2,7 @@
 
 [← Back to NixScribe](../README.md)
 
-Detailed setup, model configuration, local storage, export behaviour and development notes for v0.4.0.
+Detailed setup, model configuration, local storage, export behaviour, and development notes for the v0.4.0 development candidates. The stable and modernised dependency variants use the same application defaults; see [issue #12](https://github.com/NixMcRetro/NixScribe/issues/12) for the pending security migration.
 
 ## Features
 
@@ -134,8 +134,9 @@ persistence is claimed. In the pinned MLX decoder, later decoded windows
 can lose the fixed user prompt when previous-text conditioning is disabled.
 This differs from WhisperX's batched CPU path: its model constructs a fresh
 prompt from the original user context and hotwords for each batch, without
-carrying generated text from earlier batches. The installed-source contract
-checks the pipeline dispatch and model implementation separately. Do not
+carrying generated text from earlier batches. The stable candidate checks the
+pinned source contract; the modernised candidate exercises installed decoder
+behaviour across full and partial batches with synthetic inputs. Do not
 enable previous-text conditioning globally as a substitute for fixed prompt
 persistence. Use brief descriptive context rather than instruction-style
 spelling prompts. The spelling-instruction insertion button was removed;
@@ -269,7 +270,7 @@ The bundled application can check actual MPS arithmetic via:
 A passing arithmetic test does not establish successful model inference.
 ### Core ML (FluidAudio)
 
-The preferred option uses a bundled native Swift helper with FluidAudio v0.18.4
+The optional Core ML backend uses a bundled native Swift helper with FluidAudio v0.18.5
 (Apache-2.0, https://github.com/FluidInference/FluidAudio), pinned to that
 release with only its Diarizer trait enabled. Core ML uses all compute units
 (.all), allowing CPU, GPU and ANE scheduling; the Neural Engine is not
@@ -315,7 +316,7 @@ The repository includes `.github/workflows/build-macos.yml`. GitHub Actions buil
 - Pull requests targeting `main` and manual workflow runs produce downloadable development artifacts retained for three days.
 - Superseded development builds are cancelled automatically.
 - Merging into `main` does not trigger another build. To test a merged commit without publishing, use **Actions → Build macOS app → Run workflow** and select `main`.
-- For a stable release, merge the PR first, then create and push a version tag matching the app version (starting with `v0.2.0`) on the intended merged commit. The tag triggers one full build and test run, then a permanent GitHub Release with a SHA-256 checksum. Existing releases are not overwritten automatically.
+- For a stable release, first complete practical acceptance, the dependency security review, and the [binary redistribution review](../THIRD-PARTY-NOTICES.md). Obtain explicit owner approval, merge the accepted PR, then create and push a version tag matching the app version on the intended merged commit. The tag triggers one full build and test run, then a permanent GitHub Release with a SHA-256 checksum. Existing releases are not overwritten automatically.
 
 The workflow does not download Whisper model weights. Models are resolved on the Mac that runs NixScribe and remain in the normal Hugging Face/PyTorch caches.
 
@@ -411,10 +412,9 @@ require the supplied master artwork.
 
 - v0.2.0: native application, expanded Faster-Whisper selection, MP3 export and new default project directory.
 - v0.3.0: benchmark Apple silicon accelerated ASR backends against the existing CPU baseline, with timestamps and speaker labels preserved.
-- v0.4.0: multi-source time alignment, independent transcripts, auditable reconciliation and explicit uncertain differences.
-- v0.5.0: multi-model comparison and optional local language-model reconciliation, preserving the original transcript evidence. No cloud processing by default.
-
-v0.3.0 establishes MLX and Core ML as the Apple silicon defaults with automatic fallback. [Issue #3](https://github.com/NixMcRetro/NixScribe/issues/3) tracks v0.3.1 combined diarization and accuracy improvements. Parakeet evaluation and the later multi-source stages remain optional future work.
+- v0.3.1: diarization validation, backend selection, and interface polish ([issue #3](https://github.com/NixMcRetro/NixScribe/issues/3)).
+- v0.4.0 (development candidate): back-to-basics CPU defaults, single-source reliability, prompt handling, and native application delivery.
+- Future research: speaker-count estimation, short-duration speaker recovery, independent-device multi-source time alignment, auditable reconciliation, and optional local language-model assistance preserving original transcript evidence. Parakeet evaluation remains optional. No cloud processing by default.
 
 
 ## Intelligent Auto v5 (experimental)
@@ -425,5 +425,10 @@ clustering candidates, then uses FluidAudio intervals to refine selected
 short speaker labels. It is not the older Combined mode. Pyannote remains
 the default: independent validation did not establish a reliable accuracy
 gain. The experimental mode checks the frozen model and dependency versions
-and reports any fallback to standard Pyannote. Manual counts and one-speaker
-bypass are unchanged. See [validation and release gates](diarization-validation.md).
+and reports any fallback to standard Pyannote. Its frozen research guard expects
+Pyannote Audio 4.0.7 and WhisperX 3.8.6, among other exact versions and model
+checks. The modernised candidate uses Pyannote Audio 4.2.0 and WhisperX 3.8.7rc1,
+so it deliberately falls back to standard Pyannote rather than running the
+unvalidated experimental algorithm. The stable candidate must still satisfy
+all guard checks. Do not relax the guard without independent validation.
+Manual counts and one-speaker bypass are unchanged. See [validation and release gates](diarization-validation.md).
