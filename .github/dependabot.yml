@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Keep native bridge frameworks on compatible versions, including majors.
+      pyobjc-family:
+        patterns: ["pyobjc-*"]
+      # MLX and Metal must remain aligned; review their upgrades independently.
+      mlx-family:
+        patterns: ["mlx", "mlx-metal"]
+      minor-and-patch:
+        patterns: ["*"]
+        exclude-patterns: ["pyobjc-*", "mlx", "mlx-metal"]
+        update-types: [minor, patch]
+  - package-ecosystem: swift
+    directory: /native-diarizer
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]

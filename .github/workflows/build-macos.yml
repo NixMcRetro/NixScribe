@@ -58,6 +58,14 @@ jobs:
           .build-venv/bin/python -m unittest discover -s tests -p "test_prompt_handling.py" -v
           .build-venv/bin/python -m unittest discover -s tests -p "installed_prompt_contract.py" -v
 
+      - name: Record resolved dependencies and FFmpeg build configuration
+        run: |
+          cat native-diarizer/Package.resolved
+          .build-venv/bin/python -m pip list --format=freeze
+          ffmpeg -version
+          ffmpeg -buildconf
+          otool -L "$(command -v ffmpeg)"
+
       - name: Verify macOS bundle
         run: |
           file "dist/NixScribe.app/Contents/MacOS/NixScribe"
@@ -84,6 +92,8 @@ jobs:
           file "$HELPER" | grep -q arm64
           "$HELPER" --self-test
           test -s "dist/NixScribe.app/Contents/Resources/licenses/FluidAudio/LICENSE"
+          test -s "dist/NixScribe.app/Contents/Resources/licenses/NixScribe/LICENSE"
+          test -s "dist/NixScribe.app/Contents/Resources/licenses/NixScribe/THIRD-PARTY-NOTICES.md"
 
       - name: Verify frozen native macOS imports
         run: |
@@ -151,6 +161,17 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      - name: Download build artifact for transfer verification
+        uses: actions/download-artifact@v8
+        with:
+          name: NixScribe-macOS-arm64
+          path: ${{ runner.temp }}/nixscribe-artifact-check
+      - name: Verify transferred ZIP matches the tested build
+        shell: bash
+        run: |
+          cmp dist/NixScribe-macOS-arm64.zip "$RUNNER_TEMP/nixscribe-artifact-check/NixScribe-macOS-arm64.zip"
+          unzip -tq "$RUNNER_TEMP/nixscribe-artifact-check/NixScribe-macOS-arm64.zip"
+
   publish-release:
     name: Publish stable release
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
@@ -166,7 +187,7 @@ jobs:
       - name: Check release tag matches app version
         run: |
           test "$GITHUB_REF_NAME" = "v$(python -c 'from app_config import VERSION; print(VERSION)')"
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: NixScribe-macOS-arm64
           path: dist
