@@ -19,6 +19,8 @@ jobs:
     name: macOS arm64
     runs-on: macos-26
     timeout-minutes: 60
+    outputs:
+      artifact: ${{ steps.identity.outputs.artifact }}
 
     steps:
       - name: Check out source
@@ -36,14 +38,42 @@ jobs:
       - name: Test formatting, models, cache handling and audio export
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
+      - name: Test prompt controls without inference
+        run: node --test tests/test_prompt_controls.js
+
       - name: Require supplied icon for stable releases
         if: startsWith(github.ref, 'refs/tags/v')
         run: test -s assets/NixScribe-master.png
 
       - name: Build NixScribe
+        env:
+          NIXSCRIBE_BUILD_VARIANT: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || (github.head_ref == 'maintenance/v0.4.0-stable-integration-20261209' && 'stable' || (github.head_ref == 'maintenance/v0.4.0-combined-integration-20261209' && 'modernised' || 'development')) }}
         run: |
           chmod +x build_macos_app.sh
           ./build_macos_app.sh
+
+      - name: Verify build identity
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          plist=dist/NixScribe.app/Contents/Info.plist
+          identity=$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:identity' "$plist")
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:commit' "$plist")" = "$(git rev-parse HEAD)"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:run_id' "$plist")" = "$GITHUB_RUN_ID"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:attempt' "$plist")" = "$GITHUB_RUN_ATTEMPT"
+          test -s "dist/NixScribe-$identity-macOS-arm64.zip"
+          echo "artifact=NixScribe-$identity-macOS-arm64" >> "$GITHUB_OUTPUT"
+
+      - name: Test application job lifecycle without inference
+        run: |
+          .build-venv/bin/python -m unittest discover -s tests -p "test_job_lifecycle.py" -v
+          .build-venv/bin/python -m unittest discover -s tests -p "test_native_app.py" -v
+
+      - name: Verify prompt preparation and pinned decoder contract without inference
+        run: |
+          .build-venv/bin/python -m unittest discover -s tests -p "test_prompt_handling.py" -v
+          .build-venv/bin/python -m unittest discover -s tests -p "installed_prompt_contract.py" -v
 
       - name: Record resolved dependencies and FFmpeg build configuration
         run: |
@@ -110,15 +140,26 @@ jobs:
               grep -q 'data-repository="mlx-community/whisper-large-v3-turbo"' /tmp/nixscribe-index.html
               grep -q 'id="diarizationDevice"' /tmp/nixscribe-index.html
               grep -q 'id="mlxPrecision"' /tmp/nixscribe-index.html
+              grep -q 'id="promptCount"' /tmp/nixscribe-index.html
+              grep -q 'id="effectivePrompt"' /tmp/nixscribe-index.html
+              grep -q 'id="saveVocabularyBtn"' /tmp/nixscribe-index.html
+              curl -fsS -X POST -H 'Content-Type: application/json' -H 'X-NixScribe-Action: prompt-preview' -d '{"model":"mlx-large-v3","initial_prompt":"A technical interview.","hotwords":"oscilloscope"}' http://127.0.0.1:8765/api/prompt-preview > /tmp/nixscribe-prompt.json
+              python -c 'import json; p=json.load(open("/tmp/nixscribe-prompt.json")); assert p["available"] and not p["over_limit"] and p["effective_tokens"] > 0 and p["initial_prompt"] == "A technical interview.\n\noscilloscope" and p["hotwords"] == ""'
+              grep -q 'id="hotwordsHint"' /tmp/nixscribe-index.html
+              grep -Fq 'Use brief descriptive context' /tmp/nixscribe-index.html
+              if grep -Fq 'id="australianSpellingBtn"' /tmp/nixscribe-index.html; then exit 1; fi
               grep -q 'class="brand-icon"' /tmp/nixscribe-index.html
               curl -fsS "http://127.0.0.1:8765/branding/icon.png" -o /tmp/nixscribe-icon.png
               file /tmp/nixscribe-icon.png | grep -q 'PNG image data'
-              grep -q 'value="mps" selected' /tmp/nixscribe-index.html
+              grep -q 'value="cpu" selected' /tmp/nixscribe-index.html
               grep -q 'value="auto" selected' /tmp/nixscribe-index.html
+              grep -q 'value="float32" selected' /tmp/nixscribe-index.html
+              grep -Fq '<optgroup label="WhisperX (CPU)">' /tmp/nixscribe-index.html
+              grep -Fq 'FP32 (float32) - maximum fidelity (full precision)' /tmp/nixscribe-index.html
               grep -q 'id="exportLogBtn"' /tmp/nixscribe-index.html
               grep -q 'id="recognitionActual"' /tmp/nixscribe-index.html
               grep -q 'value="intelligent-auto-v5"' /tmp/nixscribe-index.html
-              grep -q 'value="mlx-large-v3".*selected' /tmp/nixscribe-index.html
+              grep -q 'value="large-v3".*selected' /tmp/nixscribe-index.html
               echo "Frozen NixScribe app launched and served its UI successfully."
               exit 0
             fi
@@ -132,21 +173,21 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: NixScribe-macOS-arm64
-          path: dist/NixScribe-macOS-arm64.zip
+          name: ${{ steps.identity.outputs.artifact }}
+          path: dist/${{ steps.identity.outputs.artifact }}.zip
           if-no-files-found: error
           retention-days: 3
 
       - name: Download build artifact for transfer verification
         uses: actions/download-artifact@v8
         with:
-          name: NixScribe-macOS-arm64
+          name: ${{ steps.identity.outputs.artifact }}
           path: ${{ runner.temp }}/nixscribe-artifact-check
       - name: Verify transferred ZIP matches the tested build
         shell: bash
         run: |
-          cmp dist/NixScribe-macOS-arm64.zip "$RUNNER_TEMP/nixscribe-artifact-check/NixScribe-macOS-arm64.zip"
-          unzip -tq "$RUNNER_TEMP/nixscribe-artifact-check/NixScribe-macOS-arm64.zip"
+          cmp dist/${{ steps.identity.outputs.artifact }}.zip "$RUNNER_TEMP/nixscribe-artifact-check/${{ steps.identity.outputs.artifact }}.zip"
+          unzip -tq "$RUNNER_TEMP/nixscribe-artifact-check/${{ steps.identity.outputs.artifact }}.zip"
 
   publish-release:
     name: Publish stable release
@@ -165,7 +206,7 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$(python -c 'from app_config import VERSION; print(VERSION)')"
       - uses: actions/download-artifact@v8
         with:
-          name: NixScribe-macOS-arm64
+          name: ${{ needs.build-macos-arm64.outputs.artifact }}
           path: dist
       - name: Publish versioned app and checksum
         env:
@@ -177,7 +218,7 @@ jobs:
             exit 1
           fi
           cd dist
-          mv NixScribe-macOS-arm64.zip "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip"
+          mv "${{ needs.build-macos-arm64.outputs.artifact }}.zip" "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip"
           sha256sum "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip" > "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip.sha256"
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag --title "NixScribe $GITHUB_REF_NAME" --generate-notes \
