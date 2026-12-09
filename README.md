@@ -59,6 +59,8 @@ Readable words, timed subtitles, and optional audio. No overwriting earlier proj
 - **v0.4.0** · Back-to-basics CPU defaults, single-source reliability, and application delivery (development candidate)
 - **Future research** · Speaker-count estimation, short-duration speaker recovery, independent-device multi-source transcription, and local AI-assisted reconciliation
 
+The v0.4.0 candidates are not published releases. The modernised dependency stack addresses the Transformers security migration tracked in [issue #12](https://github.com/NixMcRetro/NixScribe/issues/12); practical acceptance remains outstanding. Use trusted model repositories and retain a working fallback.
+
 ## 🛠️ Curious How It Works?
 
 [Technical guide](docs/technical-guide.md) · [Build from source](docs/technical-guide.md#build-from-source) · [Report an issue](https://github.com/NixMcRetro/NixScribe/issues)
@@ -67,4 +69,4 @@ Powered by [WhisperX](https://github.com/m-bain/whisperX), [Faster-Whisper](http
 
 ## Licence
 
-NixScribe's original code is available under the [MIT License](LICENSE). Third-party components and downloaded models retain their own terms; see [licensing and redistribution](THIRD-PARTY-NOTICES.md).
+NixScribe's original code is available under the [MIT License](LICENSE). Third-party components and downloaded models retain their own terms; see [licensing and redistribution](THIRD-PARTY-NOTICES.md). Binary redistribution compliance has not yet been fully verified; passing CI does not establish release clearance.

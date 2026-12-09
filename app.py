@@ -883,7 +883,7 @@ def _run_job(config: dict[str, Any]) -> None:
                 _update(stage="Loading diarization",
                         detail="Checking FluidAudio Core ML models…",
                         stage_percent=0.0, overall_percent=83.0)
-                _append_log("Speaker diarization requested - FluidAudio v0.18.4 (Core ML / all compute units)")
+                _append_log("Speaker diarization requested - FluidAudio v0.18.5 (Core ML / all compute units)")
 
                 def coreml_progress(phase: str, percent: float) -> None:
                     if phase == "preparing":
@@ -1122,7 +1122,7 @@ def _run_job(config: dict[str, Any]) -> None:
                                                "degraded": dual and actual_device not in (requested_device, "single")},
                     "versions": {"whisperx": wx_ver, "torch": str(torch.__version__),
                                  "pyannote.audio": package_version("pyannote.audio"),
-                                 "mlx-whisper": package_version("mlx-whisper"), "FluidAudio": "0.18.4"},
+                                 "mlx-whisper": package_version("mlx-whisper"), "FluidAudio": "0.18.5"},
                     "models": {"pyannote": "pyannote/speaker-diarization-community-1",
                                "FluidAudio": "OfflineDiarizerModels (default fidelity)"},
                     "seconds": {"audio": audio_seconds, "asr": asr_elapsed, "alignment": align_elapsed,
