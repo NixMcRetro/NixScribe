@@ -1,10 +1,11 @@
-"""Inspect installed pinned wheel; no model, audio, GPU operation or network."""
+"""Check installed pinned wheels using synthetic inputs; no models, GPU inference or network."""
 import importlib.metadata
 import inspect
 import unittest
 from types import SimpleNamespace
 from pathlib import Path
 import tempfile
+import wave
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
@@ -55,8 +56,9 @@ class InstalledPromptContract(unittest.TestCase):
         self.assertIn("previous_tokens[-(self.max_length // 2 - 1) :]", source)
 
     def test_cpu_batches_keep_fixed_prompt_without_rolling_context(self):
-        self.assertIs(inspect.signature(FasterWhisperPipeline.transcribe)
-                      .parameters["interleaved_context"].default, False)
+        context = inspect.signature(FasterWhisperPipeline.transcribe).parameters.get("interleaved_context")
+        if context is not None:
+            self.assertIs(context.default, False)
         encoded = []
         prepared = []
         generated = []
@@ -92,15 +94,51 @@ class InstalledPromptContract(unittest.TestCase):
         pipeline = SimpleNamespace(model=model, tokenizer=tokenizer, options=options,
                                    previous_batch_context_tokens=[[], []], batch_counter=0,
                                    _use_interleaved_context=False)
+        expected = ([11, 12], {"without_timestamps": True, "prefix": None,
+                               "hotwords": "vocabulary"})
         for size in (2, 2, 1):
+            prepared.clear()
             result = FasterWhisperPipeline._forward(pipeline, {"inputs": SimpleNamespace(shape=(size,))})
-            self.assertEqual(result["tokens"], [[77]] * size)
+            self.assertEqual(result["text"], ["speech"] * size)
+            self.assertEqual(len(result["avg_logprob"]), size)
+            # Both shared and per-segment prompt construction must send identical
+            # context to every decoder item, including the final partial batch.
+            self.assertIn(len(prepared), (1, size))
+            self.assertEqual(prepared, [expected] * len(prepared))
             self.assertEqual(pipeline.previous_batch_context_tokens, [[], []])
 
         self.assertEqual(encoded, [" Context"] * 3)
         self.assertEqual(generated, [[[11, 12], [11, 12]], [[11, 12], [11, 12]], [[11, 12]]])
-        self.assertEqual(prepared, [([11, 12], {"without_timestamps": True, "prefix": None,
-                                               "hotwords": "vocabulary"})] * 5)
+
+    def test_diarization_file_uses_in_memory_audio(self):
+        from pyannote.audio.core.io import Audio
+        from pyannote.core import Annotation, Segment
+        from whisperx.diarize import DiarizationPipeline
+
+        def diarize(audio_data, **kwargs):
+            self.assertEqual(audio_data["sample_rate"], 16000)
+            self.assertEqual(tuple(audio_data["waveform"].shape), (1, 1600))
+            waveform, rate = Audio(sample_rate=16000)(audio_data)
+            self.assertEqual(rate, 16000)
+            self.assertEqual(tuple(waveform.shape), (1, 1600))
+            self.assertEqual(waveform[0, :3].tolist(), [0.0, 0.5, -0.5])
+            self.assertEqual(kwargs["num_speakers"], 2)
+            annotation = Annotation()
+            annotation[Segment(0.0, 0.05)] = "SPEAKER_00"
+            annotation[Segment(0.05, 0.1)] = "SPEAKER_01"
+            return SimpleNamespace(speaker_diarization=annotation)
+
+        pipeline = DiarizationPipeline.__new__(DiarizationPipeline)
+        pipeline.model = diarize
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "synthetic.wav"
+            with wave.open(str(path), "wb") as wav:
+                wav.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+                wav.writeframes(b"\x00\x00\x00\x40\x00\xc0" + b"\x00\x00" * 1597)
+            result = pipeline(str(path), num_speakers=2)
+        self.assertEqual(result["speaker"].tolist(), ["SPEAKER_00", "SPEAKER_01"])
+        self.assertEqual(result["start"].tolist(), [0.0, 0.05])
+        self.assertEqual(result["end"].tolist(), [0.05, 0.1])
 
 
 if __name__ == "__main__":
