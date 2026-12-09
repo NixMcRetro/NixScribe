@@ -1,20 +1,20 @@
 Flask==3.1.3
-whisperx==3.8.6
+whisperx==3.8.7rc1
 faster-whisper==1.2.1
-ctranslate2==4.8.2
+ctranslate2==4.9.2
 torch==2.8.0
 torchaudio==2.8.0
 torchvision==0.23.0
 torchcodec==0.7.0
-pyannote.audio==4.0.7
-transformers==4.57.6
-huggingface-hub==0.36.2
+pyannote.audio==4.2.0
+transformers==5.27.0
+huggingface-hub==2.5.0
 pywebview==6.2.1
-pyobjc-core==12.2.2
-pyobjc-framework-Cocoa==12.2.2
-pyobjc-framework-WebKit==12.2.2
-pyobjc-framework-Quartz==12.2.2
-pyobjc-framework-Security==12.2.2
+pyobjc-core==13.1
+pyobjc-framework-Cocoa==13.1
+pyobjc-framework-WebKit==13.1
+pyobjc-framework-Quartz==13.1
+pyobjc-framework-Security==13.1
 Pillow==13.0.0
 
 # Experimental Apple GPU speech recognition; source mode on other OSes remains CPU-only.
