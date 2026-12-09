@@ -35,7 +35,7 @@ from prompt_handling import (PromptError, prepare_prompt, require_prompt,
                              prompt_fields, prompt_metadata, save_profile, load_profile)
 from audio_export import export_mp3, mp3_destination
 from activity_log import export_activity_log
-from app_config import MODEL_DESCRIPTIONS
+from app_config import MODEL_DESCRIPTIONS, build_metadata
 from project_paths import create_project_dir
 from diarization_backend import (DEVICES as DIARIZATION_DEVICES, default_device,
                                  run_coreml, run_mps, fallback_devices, validate_intervals)
@@ -1116,6 +1116,7 @@ def _run_job(config: dict[str, Any]) -> None:
                 final_words = [w for seg in result.get("segments", []) for w in seg.get("words", [])]
                 diagnostic_path = write_diagnostics(project_dir / "speaker-diagnostics.json", {
                     "app_version": VERSION,
+                    "build": build_metadata(),
                     "recognition": recognition,
                     "speaker_identification": {"requested": requested_device, "actual": actual_device,
                                                "requested_count": speaker_count,
@@ -1263,6 +1264,7 @@ def index():
         default_model=preferred_model(),
         apple_silicon=apple_silicon(),
         app_version=VERSION,
+        build_identity=build_metadata()['identity'],
         brand_icon=(RESOURCE_ROOT / "assets" / "NixScribe.png").is_file(),
         whisperx_version=wx or "not installed",
         hf_token_set=bool(_get_hf_token()),
@@ -1327,7 +1329,7 @@ def save_activity_log():
                               capture_output=True, text=True, timeout=300)
         if proc.returncode != 0:
             return jsonify({"ok": False, "cancelled": True})
-        path = export_activity_log(Path(proc.stdout.rstrip("\n")), entries)
+        path = export_activity_log(Path(proc.stdout.rstrip("\n")), ["Build: " + json.dumps(build_metadata(), sort_keys=True), *entries])
         return jsonify({"ok": True, "path": str(path)})
     except Exception:
         return jsonify({"ok": False, "error": "Could not save the activity log."}), 500

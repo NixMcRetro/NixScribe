@@ -65,3 +65,14 @@ def apple_silicon() -> bool:
 
 def preferred_model() -> str:
     return DEFAULT_MODEL
+
+
+def build_metadata():
+    """Read signed bundle provenance; source runs are explicitly unversioned."""
+    import plistlib
+    import sys
+    from pathlib import Path
+    if getattr(sys, "frozen", False):
+        with (Path(sys.executable).parent.parent / "Info.plist").open("rb") as f:
+            return plistlib.load(f).get("NixScribeBuild", {"identity": "legacy build", "version": VERSION})
+    return {"identity": "source checkout", "version": VERSION}

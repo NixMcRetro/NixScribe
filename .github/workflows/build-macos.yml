@@ -19,6 +19,8 @@ jobs:
     name: macOS arm64
     runs-on: macos-26
     timeout-minutes: 60
+    outputs:
+      artifact: ${{ steps.identity.outputs.artifact }}
 
     steps:
       - name: Check out source
@@ -44,9 +46,24 @@ jobs:
         run: test -s assets/NixScribe-master.png
 
       - name: Build NixScribe
+        env:
+          NIXSCRIBE_BUILD_VARIANT: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || (github.head_ref == 'maintenance/v0.4.0-stable-integration-20261209' && 'stable' || (github.head_ref == 'maintenance/v0.4.0-combined-integration-20261209' && 'modernised' || 'development')) }}
         run: |
           chmod +x build_macos_app.sh
           ./build_macos_app.sh
+
+      - name: Verify build identity
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          plist=dist/NixScribe.app/Contents/Info.plist
+          identity=$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:identity' "$plist")
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:commit' "$plist")" = "$(git rev-parse HEAD)"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:run_id' "$plist")" = "$GITHUB_RUN_ID"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NixScribeBuild:attempt' "$plist")" = "$GITHUB_RUN_ATTEMPT"
+          test -s "dist/NixScribe-$identity-macOS-arm64.zip"
+          echo "artifact=NixScribe-$identity-macOS-arm64" >> "$GITHUB_OUTPUT"
 
       - name: Test application job lifecycle without inference
         run: |
@@ -156,21 +173,21 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: NixScribe-macOS-arm64
-          path: dist/NixScribe-macOS-arm64.zip
+          name: ${{ steps.identity.outputs.artifact }}
+          path: dist/${{ steps.identity.outputs.artifact }}.zip
           if-no-files-found: error
           retention-days: 3
 
       - name: Download build artifact for transfer verification
         uses: actions/download-artifact@v8
         with:
-          name: NixScribe-macOS-arm64
+          name: ${{ steps.identity.outputs.artifact }}
           path: ${{ runner.temp }}/nixscribe-artifact-check
       - name: Verify transferred ZIP matches the tested build
         shell: bash
         run: |
-          cmp dist/NixScribe-macOS-arm64.zip "$RUNNER_TEMP/nixscribe-artifact-check/NixScribe-macOS-arm64.zip"
-          unzip -tq "$RUNNER_TEMP/nixscribe-artifact-check/NixScribe-macOS-arm64.zip"
+          cmp dist/${{ steps.identity.outputs.artifact }}.zip "$RUNNER_TEMP/nixscribe-artifact-check/${{ steps.identity.outputs.artifact }}.zip"
+          unzip -tq "$RUNNER_TEMP/nixscribe-artifact-check/${{ steps.identity.outputs.artifact }}.zip"
 
   publish-release:
     name: Publish stable release
@@ -189,7 +206,7 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$(python -c 'from app_config import VERSION; print(VERSION)')"
       - uses: actions/download-artifact@v8
         with:
-          name: NixScribe-macOS-arm64
+          name: ${{ needs.build-macos-arm64.outputs.artifact }}
           path: dist
       - name: Publish versioned app and checksum
         env:
@@ -201,7 +218,7 @@ jobs:
             exit 1
           fi
           cd dist
-          mv NixScribe-macOS-arm64.zip "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip"
+          mv "${{ needs.build-macos-arm64.outputs.artifact }}.zip" "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip"
           sha256sum "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip" > "NixScribe-$GITHUB_REF_NAME-macOS-arm64.zip.sha256"
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag --title "NixScribe $GITHUB_REF_NAME" --generate-notes \
