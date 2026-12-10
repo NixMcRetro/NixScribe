@@ -18,6 +18,6 @@ pyobjc-framework-Security==12.2.2
 Pillow==13.0.0
 
 # Experimental Apple GPU speech recognition; source mode on other OSes remains CPU-only.
-mlx==0.29.3; sys_platform == "darwin" and platform_machine == "arm64"
-mlx-metal==0.29.3; sys_platform == "darwin" and platform_machine == "arm64"
+mlx==0.32.5; sys_platform == "darwin" and platform_machine == "arm64"
+mlx-metal==0.32.5; sys_platform == "darwin" and platform_machine == "arm64"
 mlx-whisper==0.4.3; sys_platform == "darwin" and platform_machine == "arm64"
