@@ -10,11 +10,11 @@ pyannote.audio==4.0.7
 transformers==4.57.6
 huggingface-hub==0.36.2
 pywebview==6.2.1
-pyobjc-core==12.2.2
-pyobjc-framework-Cocoa==12.2.2
-pyobjc-framework-WebKit==12.2.2
-pyobjc-framework-Quartz==12.2.2
-pyobjc-framework-Security==12.2.2
+pyobjc-core==13.1
+pyobjc-framework-Cocoa==13.1
+pyobjc-framework-WebKit==13.1
+pyobjc-framework-Quartz==13.1
+pyobjc-framework-Security==13.1
 Pillow==13.0.0
 
 # Experimental Apple GPU speech recognition; source mode on other OSes remains CPU-only.
