@@ -1,11 +1,18 @@
 """Test the GPU backend's contract without importing MLX or downloading weights."""
 import unittest
+from pathlib import Path
 
 from app_config import ALL_MODEL_IDS, MODEL_IDS, MLX_MODELS, MLX_REPOSITORIES
-from mlx_backend import normalize_segments
+from mlx_backend import MLX_PACKAGE_VERSIONS, normalize_segments
 
 
 class MLXAdapterTests(unittest.TestCase):
+    def test_package_check_matches_requirements(self):
+        requirements = (Path(__file__).resolve().parents[1] / 'requirements.txt').read_text(encoding='utf-8')
+        pins = dict(line.split(';', 1)[0].strip().split('==', 1)
+                    for line in requirements.splitlines() if line.startswith(('mlx==', 'mlx-metal==', 'mlx-whisper==')))
+        self.assertEqual(pins, MLX_PACKAGE_VERSIONS)
+
     def test_model_ids_do_not_collide(self):
         self.assertFalse(MODEL_IDS & MLX_REPOSITORIES.keys())
         self.assertEqual(set(MLX_REPOSITORIES), {key for key, _ in MLX_MODELS})

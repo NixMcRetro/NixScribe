@@ -102,7 +102,7 @@ MLX Whisper options. MLX large-v3 is the default on Apple silicon.
 | large-v3 | mlx-community/whisper-large-v3-mlx |
 | large-v3-turbo | mlx-community/whisper-large-v3-turbo |
 
-MLX Whisper 0.4.3 and MLX/Metal 0.29.3 run the speech recognition pass on the
+MLX Whisper 0.4.3 and MLX/Metal 0.32.5 run the speech recognition pass on the
 Apple GPU with FP16 weights. The first use downloads distinct MLX weights into
 the standard Hugging Face cache. No cloud inference is performed. A separate
 cancellable worker process releases the GPU model before CPU forced alignment
