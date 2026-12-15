@@ -1,0 +1,39 @@
+name: Controlled multimedia probe
+on:
+  push:
+    branches: [lic-01-controlled-multimedia]
+    paths: ['.github/workflows/controlled-media-probe.yml']
+permissions:
+  contents: read
+concurrency:
+  group: controlled-media-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Acquire pinned public sources and probe wheelhouse
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          command -v pkg-config
+          mkdir -p "$RUNNER_TEMP/media-sources" "$RUNNER_TEMP/media-wheels"
+          cd "$RUNNER_TEMP/media-sources"
+          curl --fail --location --retry 2 --max-time 180 -o ffmpeg-9.0.2.tar.xz https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
+          curl --fail --location --retry 2 --max-time 180 -o lame-4.0.tar.gz https://downloads.sourceforge.net/project/lame/lame/4.0/lame-4.0.tar.gz
+          curl --fail --location --retry 2 --max-time 180 -o av-19.0.2.tar.gz https://files.pythonhosted.org/packages/23/01/76b6bf563fe907597cf58f10d10168e93fe588b6db9f2658db87e87efa7e/av-19.0.2.tar.gz
+          shasum -a 256 *.tar.*
+          python -m pip download --only-binary=:all: --dest "$RUNNER_TEMP/media-wheels" 'setuptools==82.0.1' 'cython==3.3.2' 'wheel==0.45.1' 'numpy==2.4.0'
+          shasum -a 256 "$RUNNER_TEMP/media-wheels/"*.whl
+      - name: Compile and test only the controlled multimedia stack
+        shell: bash
+        run: |
+          bash scripts/probe-controlled-media.sh "$RUNNER_TEMP/media-sources" "$RUNNER_TEMP/media-wheels"
