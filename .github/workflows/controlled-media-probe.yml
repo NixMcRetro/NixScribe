@@ -1,4 +1,4 @@
-name: Controlled multimedia probe
+name: Controlled multimedia probe (encoder-only LAME)
 on:
   push:
     branches: [lic-01-controlled-multimedia]

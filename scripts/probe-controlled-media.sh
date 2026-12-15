@@ -36,7 +36,7 @@ tar -xf "$sources/lame-4.0.tar.gz"
 tar -xf "$sources/ffmpeg-9.0.2.tar.xz"
 (
     cd lame-4.0
-    clean ./configure --prefix="$prefix" --enable-shared --disable-static
+    clean ./configure --prefix="$prefix" --enable-shared --disable-static --disable-decoder --disable-frontend
     clean make -j"$jobs"
     clean make install
 )
