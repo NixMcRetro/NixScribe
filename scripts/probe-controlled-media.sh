@@ -60,7 +60,10 @@ py="$work/venv/bin/python"
 find "$wheels" -maxdepth 1 -type f -name '*.whl' -exec shasum -a 256 {} + > "$work/wheelhouse.sha256"
 clean "$py" -m pip install --no-index --only-binary=:all: --find-links "$wheels" \
     'setuptools>=78' 'cython>=3.3,<4' wheel numpy
-clean "$py" -m pip install --no-index --no-deps --no-build-isolation --no-cache-dir "$sources/av-19.0.2.tar.gz"
+mkdir -p "$work/built-wheels"
+clean "$py" -m pip wheel --no-index --no-deps --no-build-isolation --no-cache-dir \
+    --wheel-dir "$work/built-wheels" "$sources/av-19.0.2.tar.gz"
+clean "$py" -m pip install --no-index --no-deps "$work/built-wheels"/av-*.whl
 clean "$py" -m pip freeze --all > "$work/python-packages.txt"
 # Check the actual loaded libraries, not only the CLI's build flags.
 clean "$py" - "$prefix" "$work" <<'PY'
@@ -126,3 +129,7 @@ assert lame and all(p.is_relative_to(prefix) for p in lame), lame
 print("Controlled multimedia probe passed: shared-library origins, LGPL labels, MP3 and PyAV resampling.")
 PY
 echo "Development probe only. No NixScribe app or release archive created."
+
+if [[ -n "${NIXSCRIBE_PROBE_RESULT:-}" ]]; then
+    printf '%s\n' "$work" > "$NIXSCRIBE_PROBE_RESULT"
+fi

@@ -1638,6 +1638,10 @@ if __name__ == "__main__":
     if "--self-test-backend" in sys.argv:
         _backend_self_test()
         raise SystemExit(0)
+    if "--self-test-controlled-media" in sys.argv:
+        from controlled_media_self_test import check
+        check(RESOURCE_ROOT, export_mp3)
+        raise SystemExit(0)
     if "--self-test-native" in sys.argv:
         import webview
         import objc

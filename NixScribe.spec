@@ -18,6 +18,13 @@ binaries = [(ffmpeg, "bin")]
 if ffprobe and Path(ffprobe).is_file():
     binaries.append((ffprobe, "bin"))
 
+controlled_prefix = os.environ.get("NIXSCRIBE_CONTROLLED_PREFIX")
+if controlled_prefix:
+    media_libs = sorted(Path(controlled_prefix).glob("lib/*.dylib"))
+    if not media_libs:
+        raise SystemExit("No controlled multimedia libraries found")
+    binaries += [(str(lib), ".") for lib in media_libs if not lib.is_symlink()]
+
 datas = [(str(project / "templates"), "templates"),
          (str(project / "assets" / "NixScribe.png"), "assets"),
          (str(project / "LICENSE"), "licenses/NixScribe"),

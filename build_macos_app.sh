@@ -32,6 +32,11 @@ fi
 
 FFMPEG="$(command -v ffmpeg 2>/dev/null || true)"
 FFPROBE="$(command -v ffprobe 2>/dev/null || true)"
+if [[ -n "${NIXSCRIBE_CONTROLLED_PREFIX:-}" ]]; then
+  FFMPEG="$NIXSCRIBE_CONTROLLED_PREFIX/bin/ffmpeg"
+  FFPROBE="$NIXSCRIBE_CONTROLLED_PREFIX/bin/ffprobe"
+  [[ -x "$FFMPEG" && -x "$FFPROBE" && -f "${NIXSCRIBE_CONTROLLED_AV_WHEEL:-}" ]]
+fi
 if [[ -z "$FFMPEG" ]]; then
   echo "ffmpeg is needed at build time so it can be bundled into the app."
   echo "Install it once with: brew install ffmpeg"
@@ -43,7 +48,13 @@ rm -rf "$BUILD_VENV" "$HERE/build" "$HERE/dist"
 "$PY" -m venv "$BUILD_VENV"
 source "$BUILD_VENV/bin/activate"
 python -m pip install --upgrade pip setuptools wheel
-python -m pip install -r requirements-build.txt
+if [[ -n "${NIXSCRIBE_CONTROLLED_PREFIX:-}" ]]; then
+  # A direct wheel requirement prevents pip from substituting a published PyAV wheel.
+  python -m pip install "$NIXSCRIBE_CONTROLLED_AV_WHEEL" -r requirements-build.txt
+  python -m pip check
+else
+  python -m pip install -r requirements-build.txt
+fi
 
 # Generate native multi-resolution Dock icon before PyInstaller collects it.
 python assets/make_icon.py
