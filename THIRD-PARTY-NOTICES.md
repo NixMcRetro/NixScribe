@@ -11,8 +11,8 @@ FluidAudio helper. The build also includes FFmpeg and, when available, FFprobe.
 NixScribe invokes FFmpeg as a separate executable. Some Python dependencies may
 also contain or link to their own multimedia libraries.
 
-- [FluidAudio](https://github.com/FluidInference/FluidAudio) v0.18.4:
-  Apache-2.0; the build includes its licence. Verify its transitive dependencies
+- [FluidAudio](https://github.com/FluidInference/FluidAudio) v0.18.5:
+  Apache-2.0; the build includes its licence. This is the current source pin, not a revision to older release records. Verify its transitive dependencies
   against the actual resolved Swift package graph.
 - [FFmpeg and FFprobe](https://ffmpeg.org/legal.html): LGPL or GPL depending on
   build options and linked components. The current Homebrew
@@ -31,7 +31,7 @@ also contain or link to their own multimedia libraries.
   MIT licence. See the model repository links in the
   [technical guide](docs/technical-guide.md).
 
-## Release review
+## Release Review
 
 Before distributing a new binary package (including public development
 artifacts), review the actual archive and:
@@ -44,6 +44,8 @@ artifacts), review the actual archive and:
    applicable terms. Verify any required relinking/replacement provisions.
 4. Review separately downloaded models and any assets for their specific terms.
 5. Record the review with the version and SHA-256 of the actual release archive.
+
+**Outstanding release gate:** the v0.4.0 candidate builds have passed automated packaging checks, but those checks only verify selected bundled licence files and record build provenance. They do not establish complete third-party redistribution compliance. Do not publish a new release or promote a development archive for public distribution until the actual binary review above is complete, including FFmpeg and its linked libraries.
 
 The existing v0.3.0 and v0.3.1 binary releases have not been fully audited against
 these requirements. This document is an inventory and review checklist, not a

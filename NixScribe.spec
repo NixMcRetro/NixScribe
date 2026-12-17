@@ -68,6 +68,15 @@ binaries += collect_dynamic_libs("mlx")
 datas += collect_data_files("mlx", includes=["**/*.metallib"])
 hiddenimports += ["mlx.core", "tiktoken_ext.openai_public"]
 
+# Transformers 5 imports kernels, which reads dependency JSON at runtime.
+# Preserve its package-relative data in the frozen app, not just its modules.
+kernels_data = collect_data_files("kernels")
+if not any(Path(source).name == "python_depends.json" and
+           Path(destination).as_posix() == "kernels/_internals"
+           for source, destination in kernels_data):
+    raise SystemExit("Missing kernels/_internals/python_depends.json in build environment")
+datas += kernels_data
+
 # Preserve distribution metadata needed by importlib.metadata and several ML
 # packages. Missing packages are harmless because dependency versions differ.
 metadata_packages = [

@@ -36,13 +36,15 @@ fallback. A missing Core ML result uses original Pyannote.
 
 The worker checks the exact research dependency versions and Community-1
 snapshot/configuration before enabling the experimental path. Different
-versions safely fall back; the dependency set is unchanged. The existing
+versions safely fall back; the original v0.3.1 research dependency set is unchanged. The existing
 Combined mode remains distinct and experimental. No private inference cache
 is persisted by the production worker. The source algorithm functions were
 extracted from the verified archive (SHA-256
 `b7ab64c45ed4c0e26344490bec190ea9c2ea656b3b073df5051425202a5bb029`).
 
-**Validation status (26 November 2026):** the production cache-only algorithm
+For the v0.4.0 modernised candidate, the Pyannote Audio 4.2.0 and WhisperX 3.8.7rc1 pins differ from the frozen research guard (4.0.7 and 3.8.6 respectively). Standard Pyannote fallback is therefore expected; the stable candidate must still pass every version, model, and configuration check. Do not change the frozen guard or attribute the historical validation results to the modernised stack without independent revalidation.
+
+**Validation status (26th November 2026):** the production cache-only algorithm
 matched all 15 development clips and 30 frozen independent predictions exactly,
 including candidate labels, intervals, selection and final word labels. The
 macOS automated release build passed. The owner approved direct publication;
