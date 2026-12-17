@@ -136,10 +136,12 @@ def transcribe_mlx(audio_path: Path, model: str, snapshot: Path, duration: float
                         proc.wait()
 
 
+MLX_PACKAGE_VERSIONS = {"mlx": "0.32.5", "mlx-metal": "0.32.5", "mlx-whisper": "0.4.3"}
+
+
 def check_package(resource_root: Path) -> None:
     """Check frozen assets without requiring a physical GPU on hosted CI."""
-    for name, version in (("mlx", "0.29.3"), ("mlx-metal", "0.29.3"),
-                          ("mlx-whisper", "0.4.3")):
+    for name, version in MLX_PACKAGE_VERSIONS.items():
         actual = importlib.metadata.version(name)
         if actual != version:
             raise RuntimeError(f"{name}: expected {version}, found {actual}")
