@@ -268,6 +268,8 @@ The final TXT and SRT are always written in chronological order even if internal
 
 ## GitHub Actions build
 
+**Release hold.** The v0.3.0 and v0.3.1 Mac downloads were withdrawn. Development artefacts are for testing. Before pushing a release tag, complete the [third-party redistribution review](https://github.com/NixMcRetro/NixScribe/issues/27) and check the [release requirements](../THIRD-PARTY-NOTICES.md).
+
 The repository includes `.github/workflows/build-macos.yml`. GitHub Actions builds the Apple-silicon app on the native `macos-26` ARM64 runner.
 
 - Pull requests targeting `main` and manual workflow runs produce downloadable development artifacts retained for three days.
