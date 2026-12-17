@@ -6,7 +6,7 @@
 <p align="center"><strong>Your recordings. Your Mac. Your words.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/NixMcRetro/NixScribe/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/NixMcRetro/NixScribe?color=7855a6"></a>
+  <a href="https://github.com/NixMcRetro/NixScribe/issues/27"><img alt="Mac download on hold" src="https://img.shields.io/badge/Mac%20download-on%20hold-7855a6"></a>
   <img alt="Apple silicon" src="https://img.shields.io/badge/macOS-Apple%20silicon-555555">
   <img alt="Local transcription" src="https://img.shields.io/badge/transcription-local-2c875f">
 </p>
@@ -24,13 +24,16 @@ Turn recordings into words, right on your Mac. NixScribe is a local English tran
 
 ## 🚀 Get Recording
 
-**Apple silicon · macOS 15+ · Internet for initial model downloads**
+**Apple silicon · Build Target macOS 15.0 · Tested on macOS 27.3**
 
-1. Grab the app from [Releases](https://github.com/NixMcRetro/NixScribe/releases) or a [successful macOS build](https://github.com/NixMcRetro/NixScribe/actions/workflows/build-macos.yml?query=is%3Asuccess) (temporary **Artifacts**; check the branch or tag).
-2. Unzip, move NixScribe to Applications, and open it.
-3. Choose a recording, leave the speaker count on Auto or set it manually, and press **Start**.
+1. Download **NixScribe for macOS** from the [latest release](https://github.com/NixMcRetro/NixScribe/releases/latest). The same page has the matching **Source and Build Materials** and **SHA-256 Checksums**.
+2. Unzip the download and move NixScribe to Applications.
+3. Open NixScribe, choose a recording, and press **Start**.
 
-For Pyannote speaker identification, accept the [Pyannote model terms](https://huggingface.co/pyannote/speaker-diarization-community-1) and save a [Hugging Face read token](https://huggingface.co/settings/tokens) in the app. Models download once and are reused. If macOS blocks the unnotarised app, see the [setup guide](docs/technical-guide.md#build-from-source).
+> [!NOTE]
+> 🍎 The app is ad hoc signed and unnotarised. Gatekeeper rejected it in our assessment, so macOS may block first launch. You can build locally with the matching **Source and Build Materials**. [Apple’s guide to opening apps safely](https://support.apple.com/en-au/102445)
+
+🧠 First-use models download from their publishers. If Pyannote asks for access, accept the terms for [speaker identification](https://huggingface.co/pyannote/speaker-diarization-community-1) or [CPU speech detection](https://huggingface.co/pyannote/segmentation), as prompted, and save a [Hugging Face read token](https://huggingface.co/settings/tokens) in the app.
 
 ## 🍎 Small App. Serious Silicon.
 
@@ -52,11 +55,14 @@ MLX handles recognition on the GPU. Pyannote GPU is the quality-first speaker id
 
 Readable words, timed subtitles, and optional audio. No overwriting earlier projects.
 
+## 📦 Releases
+
+- **[v0.3.2](https://github.com/NixMcRetro/NixScribe/releases/tag/v0.3.2)** · Back on the Record with a rebuilt media stack and matching source download.
+- **[v0.3.1](https://github.com/NixMcRetro/NixScribe/releases/tag/v0.3.1)** · Archived release. Source and licence downloads for both historical builds.
+- **[v0.3.0](https://github.com/NixMcRetro/NixScribe/releases/tag/v0.3.0)** · Archived release. The same historical source and licence downloads.
+
 ## 🧭 What's Next?
 
-- **v0.3.0** · Apple silicon acceleration
-- **[v0.3.1](https://github.com/NixMcRetro/NixScribe/releases/tag/v0.3.1)** · Diarization validation, backend selection, and interface polish
-- **v0.3.2** · Speaker-count estimation and short-duration speaker recovery
 - **v0.4.0** · Multi-source transcription
 - **v0.5.0** · Local AI-assisted reconciliation
 

@@ -268,6 +268,8 @@ The final TXT and SRT are always written in chronological order even if internal
 
 ## GitHub Actions build
 
+**Release downloads.** The [Releases page](https://github.com/NixMcRetro/NixScribe/releases/latest) has the current app and its matching source and build materials. GitHub Actions artefacts are for development testing. Before publishing a new binary, review its matching source and third-party notices. [Licence and redistribution notes](../THIRD-PARTY-NOTICES.md) · [Issue #27](https://github.com/NixMcRetro/NixScribe/issues/27)
+
 The repository includes `.github/workflows/build-macos.yml`. GitHub Actions builds the Apple-silicon app on the native `macos-26` ARM64 runner.
 
 - Pull requests targeting `main` and manual workflow runs produce downloadable development artifacts retained for three days.
