@@ -30,7 +30,7 @@ struct NixScribeDiarizer {
             let config = MLModelConfiguration()
             config.computeUnits = .all
             _ = OfflineDiarizerManager(config: OfflineDiarizerConfig())
-            print("FluidAudio 0.18.4 helper linked; Core ML configuration available")
+            print("FluidAudio 0.18.5 helper linked; Core ML configuration available")
             return
         }
         guard args.count == 4 else {
