@@ -1,53 +1,49 @@
-# Licensing and redistribution
+# NixScribe v0.3.2 Third-Party Notices
 
-NixScribe's original project code is licensed under the [MIT License](LICENSE).
-This does not relicense third-party code, libraries, executable tools, models
-or other material. Their own copyright notices and licence terms still apply.
+The original NixScribe code is licensed under MIT. The bundled components
+below retain their own licences and attribution. Their licence texts and
+copyright notices are included alongside this file and in the applicable
+package metadata inside the app.
 
-## Third-party components
+## Media Tools And Libraries
 
-The packaged macOS application includes Python dependencies and a native
-FluidAudio helper. The build also includes FFmpeg and, when available, FFprobe.
-NixScribe invokes FFmpeg as a separate executable. Some Python dependencies may
-also contain or link to their own multimedia libraries.
+- **FFmpeg and FFprobe 9.0.2** use shared FFmpeg libraries under LGPL 2.1 or
+  later. The supplied build controls disable GPL and non-free components,
+  version 3 components, and automatic library detection. Preserve the
+  individual grants and copyright notices in the corresponding source.
+- **PyAV 19.0.2** uses the same FFmpeg libraries and retains its BSD 3-Clause
+  licence and upstream authorship.
+- **LAME 4.0** is the shared MP3 encoder used by this FFmpeg build. It retains
+  the GNU Library General Public License version 2 or later. The accompanying
+  source and build controls cover LAME and the FFmpeg tools and libraries that
+  use it, so recipients can rebuild them with a modified copy of LAME.
 
-- [FluidAudio](https://github.com/FluidInference/FluidAudio) v0.18.4:
-  Apache-2.0; the build includes its licence. Verify its transitive dependencies
-  against the actual resolved Swift package graph.
-- [FFmpeg and FFprobe](https://ffmpeg.org/legal.html): LGPL or GPL depending on
-  build options and linked components. The current Homebrew
-  [ffmpeg formula](https://formulae.brew.sh/formula/ffmpeg) declares GPL-3.0-or-later.
-  Verify the exact shipped version, configuration, linked libraries, notices and
-  complete corresponding source; the current formula is not evidence of the
-  contents of an older release.
-- [PyInstaller](https://pyinstaller.org/en/stable/license.html): its distribution
-  exception allows applications under other licences; that exception does not
-  alter the licences of bundled dependencies.
-- Python and Swift packages and their native libraries retain their own terms.
-  The dependency manifest and build logs are starting evidence, not an exhaustive
-  list of the contents of a frozen application.
-- Downloaded speech and diarization model weights retain their respective
-  publishers' licences and access terms. They are not covered by NixScribe's
-  MIT licence. See the model repository links in the
-  [technical guide](docs/technical-guide.md).
+**This software is based in part on the work of the Independent JPEG Group.**
+See the accompanying FFmpeg source and original Thomas G. Lane notices.
 
-## Release review
+When sharing this app, provide the matching media source and build materials
+with it. The applicable library terms permit modification for the recipient's
+own use and reverse engineering for debugging those modifications.
 
-Before distributing a new binary package (including public development
-artifacts), review the actual archive and:
+## Other Included Software
 
-1. Record the exact source commit, package versions, Swift resolution, native
-   binaries and libraries, including FFmpeg build flags and linked libraries.
-2. Include applicable full licence texts, copyright and NOTICE files.
-3. For GPL/LGPL components, provide the exact corresponding source, build
-   information and any other required materials and permissions under the
-   applicable terms. Verify any required relinking/replacement provisions.
-4. Review separately downloaded models and any assets for their specific terms.
-5. Record the review with the version and SHA-256 of the actual release archive.
+- **CPython 3.13.17** carries the Python Software Foundation licence and
+  the earlier Python notices preserved in the upstream distribution.
+- **OpenSSL 3.5.9** carries its Apache 2.0 licence and upstream authorship.
+- **ncurses 6.5** carries its upstream copyright and permission notice.
+- **FluidAudio 0.18.5**, commit `84f3724aa6fd7b53cb90360270acdf0276665fb4`,
+  retains its Apache 2.0 licence and separate fastcluster attribution.
+- **ONNX Runtime 1.32.0** carries the exact license and third-party notices from
+  its distribution wheel. The separate notices for the other packaged Python
+  dependencies and PyInstaller apply to those components.
+- **Certifi 2026.11.20** supplies the bundled TLS trust store and retains its
+  Mozilla Public License 2.0. The matching source is in the source materials
+  and remains available from the upstream release.
 
-The existing v0.3.0 and v0.3.1 binary releases have not been fully audited against
-these requirements. This document is an inventory and review checklist, not a
-claim that those archives or a future binary are already compliant. Do not
-treat the addition of the MIT licence as completing binary redistribution
-compliance. Preserve existing release history; review and remedy any missing
-materials before further public binary distribution.
+  https://pypi.org/project/certifi/2026.11.20/#files
+
+## Separately Downloaded Models
+
+The app fetches models from their publishers for local use. Publisher terms
+and any access requirements apply to each model. The app ZIP excludes model
+weights.

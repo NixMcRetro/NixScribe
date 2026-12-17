@@ -3,7 +3,7 @@ name: Build macOS app
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    tags: ['v*', '!v0.3.2']
   pull_request:
     branches: [main]
 

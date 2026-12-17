@@ -36,7 +36,13 @@ if not native_diarizer or not Path(native_diarizer).is_file():
 if not fluid_license or not Path(fluid_license).is_file():
     raise SystemExit("FluidAudio license is missing")
 binaries.append((native_diarizer, "bin"))
-datas.append((fluid_license, "licenses/FluidAudio"))
+for notice in sorted((project / "release-notices").glob("*/*")):
+    if notice.is_file():
+        if notice.parent.name == "FluidAudio-0.18.5" and notice.name == "LICENSE":
+            if notice.read_bytes() != Path(fluid_license).read_bytes():
+                raise SystemExit("FluidAudio source licence differs from the reviewed text")
+        datas.append((str(notice), f"licenses/{notice.parent.name}"))
+datas += collect_data_files("certifi", includes=["cacert.pem"])
 hiddenimports = []
 
 # WhisperX and the diarization stack use plugin registries and dynamic imports.
@@ -125,7 +131,9 @@ def unique(items):
     return result
 
 binaries = unique(binaries)
-datas = unique(datas)
+datas = unique((src, dest) for src, dest in datas if Path(src).suffix.lower()
+               not in {".onnx", ".safetensors", ".pt", ".ckpt", ".tflite", ".mlmodel"}
+               and Path(src).name not in {"pytorch_model.bin", "model.bin"})
 hiddenimports += [
     "webview.platforms.cocoa",
     "webview.menu",
@@ -160,6 +168,17 @@ a = Analysis(
     noarchive=False,
     optimize=1,
 )
+
+# TorchAudio loads these only for its optional SoX paths. The bundle does not ship libsox.
+sox_extensions = {"_torchaudio_sox.so", "libtorchaudio_sox.so"}
+a.binaries = [
+    (dest, src, kind) for dest, src, kind in a.binaries
+    if not sox_extensions.intersection((Path(dest).name, Path(src).name))
+]
+a.datas = [
+    (dest, src, kind) for dest, src, kind in a.datas
+    if not sox_extensions.intersection((Path(dest).name, Path(src).name))
+]
 
 pyz = PYZ(a.pure)
 
@@ -196,6 +215,7 @@ app = BUNDLE(
         "CFBundleName": "NixScribe",
         "CFBundleShortVersionString": version,
         "CFBundleVersion": version,
+        "LSMinimumSystemVersion": "15.0",
         "NSHighResolutionCapable": True,
         "LSApplicationCategoryType": "public.app-category.utilities",
         "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},

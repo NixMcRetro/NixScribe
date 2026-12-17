@@ -24,13 +24,13 @@ Turn recordings into words, right on your Mac. NixScribe is a local English tran
 
 ## 🚀 Get Recording
 
-**Apple silicon · macOS 15+ · Internet for initial model downloads**
+**Apple silicon · Build Target macOS 15.0 · Tested on macOS 27.3 · Internet for Initial Model Downloads**
 
-1. Grab the app from [Releases](https://github.com/NixMcRetro/NixScribe/releases) or a [successful macOS build](https://github.com/NixMcRetro/NixScribe/actions/workflows/build-macos.yml?query=is%3Asuccess) (temporary **Artifacts**; check the branch or tag).
+1. Download **NixScribe for macOS** and its matching **Source and Build Materials** from [Releases](https://github.com/NixMcRetro/NixScribe/releases).
 2. Unzip, move NixScribe to Applications, and open it.
 3. Choose a recording, leave the speaker count on Auto or set it manually, and press **Start**.
 
-For Pyannote speaker identification, accept the [Pyannote model terms](https://huggingface.co/pyannote/speaker-diarization-community-1) and save a [Hugging Face read token](https://huggingface.co/settings/tokens) in the app. Models download once and are reused. If macOS blocks the unnotarised app, see the [setup guide](docs/technical-guide.md#build-from-source).
+For Pyannote speaker identification, accept the [Pyannote model terms](https://huggingface.co/pyannote/speaker-diarization-community-1) and save a [Hugging Face read token](https://huggingface.co/settings/tokens) in the app. Models download once and are reused. The downloadable app is ad hoc signed and unnotarised. macOS may block it on first launch. See [Apple’s guide to opening apps safely](https://support.apple.com/en-au/102445) or the [source build guide](docs/technical-guide.md#build-from-source).
 
 ## 🍎 Small App. Serious Silicon.
 

@@ -20,6 +20,11 @@ from pathlib import Path
 from datetime import date
 from typing import Any, Callable
 
+# A standalone .app cannot rely on the builder's Python certificate path.
+# Keep the usual SSL_CERT_FILE override for users with a custom trust store.
+if getattr(sys, "frozen", False) and not os.environ.get("SSL_CERT_FILE"):
+    os.environ["SSL_CERT_FILE"] = str(Path(sys._MEIPASS) / "certifi" / "cacert.pem")
+
 # Set offline policy before importing any ML dependencies in research mode.
 if __name__ == "__main__" and sys.argv[1:2] == ["--clustering-probe"]:
     os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
@@ -30,7 +35,7 @@ from app_config import (DEFAULT_MODEL, MODEL_IDS, MODELS, MODEL_REPOSITORIES, VE
                         ALL_MODEL_IDS, MLX_MODELS, MLX_REPOSITORIES,
                         MLX_CPU_FALLBACK, preferred_model, apple_silicon)
 from mlx_backend import transcribe_mlx
-from model_cache import prepare_model, repository_for
+from model_cache import VAD_FILE, VAD_MODEL, prepare_model, repository_for
 from audio_export import export_mp3, mp3_destination
 from activity_log import export_activity_log
 from app_config import MODEL_DESCRIPTIONS
@@ -725,6 +730,8 @@ def _run_job(config: dict[str, Any]) -> None:
             )
             _append_log("Loading Whisper ASR model")
 
+            vad_path = prepare_model(VAD_MODEL, work_dir, lambda _: None,
+                                     _cancel_if_requested, token=hf_token) / VAD_FILE
             model = whisperx.load_model(
                 str(model_path),
                 local_files_only=True,
@@ -734,7 +741,7 @@ def _run_job(config: dict[str, Any]) -> None:
                 task="transcribe",
                 asr_options=asr_options,
                 vad_method="pyannote",
-                vad_options={"chunk_size": 30, "vad_onset": 0.500, "vad_offset": 0.363},
+                vad_options={"chunk_size": 30, "vad_onset": 0.500, "vad_offset": 0.363, "model_fp": str(vad_path)},
                 threads=int(config.get("threads", 0)) or 4,
                 use_auth_token=hf_token,
             )
@@ -1637,6 +1644,18 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if "--self-test-backend" in sys.argv:
         _backend_self_test()
+        raise SystemExit(0)
+    if sys.argv[1:2] == ["--self-test-tls"]:
+        import ssl
+
+        expected_ca = RESOURCE_ROOT / "certifi" / "cacert.pem"
+        verify_file = ssl.get_default_verify_paths().cafile
+        context = ssl.create_default_context()
+        if (not verify_file or Path(verify_file).resolve() != expected_ca.resolve()
+                or context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname
+                or not context.cert_store_stats()["x509_ca"]):
+            raise RuntimeError("The bundled TLS certificate store failed validation")
+        print("Bundled TLS certificate store passed")
         raise SystemExit(0)
     if "--self-test-controlled-media" in sys.argv:
         from controlled_media_self_test import check

@@ -21,7 +21,8 @@ exec > >(tee "$work/build.log") 2>&1
 clean() {
     env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="$work/tmp" \
         LC_ALL=C PKG_CONFIG="$pkg" PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig" \
-        PIP_CONFIG_FILE=/dev/null PIP_NO_INDEX=1 "$@"
+        PIP_CONFIG_FILE=/dev/null PIP_NO_INDEX=1 \
+        DEVELOPER_DIR="$DEVELOPER_DIR" MACOSX_DEPLOYMENT_TARGET=15.0 "$@"
 }
 verify() {
     local file="$1" digest="$2"
